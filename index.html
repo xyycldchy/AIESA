@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ai员工服务助手-CHY</title>
+<meta name="description" content="面向企业内部 HR、IT、行政等职能的 AI 先答、人工兜底服务助手项目方案展示">
+<script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
+<style>
+  :root{
+    --ink:#111827; --ink-2:#334155; --muted:#6b7280; --line:#e6e9f0;
+    --bg:#f6f7fb; --card:#ffffff; --accent:#4f46e5; --accent-2:#0ea5e9;
+    --soft:#eef2ff; --soft-2:#eff6ff; --green:#0f9f6e; --amber:#d97706; --red:#dc2626;
+    --shadow:0 1px 2px rgba(16,24,40,.04),0 8px 28px rgba(16,24,40,.05);
+    --radius:16px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth;scroll-padding-top:84px;-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none;user-select:none;-webkit-touch-callout:none}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"PingFang SC","Microsoft YaHei","Hiragino Sans GB","Noto Sans SC",system-ui,-apple-system,sans-serif;
+    font-size:15px;line-height:1.75;-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:1240px;margin:0 auto;padding:0 28px}
+
+  /* top nav */
+  .topbar{position:fixed;inset:0 0 auto 0;height:62px;z-index:60;background:rgba(255,255,255,.86);
+    backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+  .topbar .wrap{height:100%;display:flex;align-items:center;gap:24px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:14px;white-space:nowrap}
+  .brand .dot{width:10px;height:10px;border-radius:3px;background:linear-gradient(135deg,var(--accent),var(--accent-2));
+    box-shadow:0 0 0 4px rgba(79,70,229,.1)}
+  .navlinks{display:flex;gap:4px;margin-left:auto;overflow-x:auto;scrollbar-width:none}
+  .navlinks::-webkit-scrollbar{display:none}
+  .navlinks a{font-size:12.5px;color:var(--muted);padding:7px 11px;border-radius:8px;white-space:nowrap;transition:.2s}
+  .navlinks a:hover,.navlinks a.active{color:var(--accent);background:var(--soft)}
+  .progress{position:absolute;left:0;bottom:-1px;height:2px;background:linear-gradient(90deg,var(--accent),var(--accent-2));width:0}
+
+  /* hero */
+  .hero{position:relative;overflow:hidden;background:linear-gradient(160deg,#f8faff 0%,#eef2ff 55%,#f0f9ff 100%);color:var(--ink);padding:132px 0 76px;margin-top:62px;border-bottom:1px solid #e2e8f0}
+  .hero:before{content:"";position:absolute;inset:0;opacity:1;
+    background:radial-gradient(900px 420px at 78% -10%,rgba(99,102,241,.16),transparent 70%),
+               radial-gradient(700px 380px at 12% 110%,rgba(14,165,233,.12),transparent 70%)}
+  .hero:after{content:"";position:absolute;inset:0;opacity:.7;
+    background-image:linear-gradient(rgba(99,102,241,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(99,102,241,.07) 1px,transparent 1px);
+    background-size:52px 52px;mask-image:linear-gradient(to bottom,#000,transparent 85%)}
+  .hero .wrap{position:relative;z-index:1}
+  .eyebrow{display:inline-flex;align-items:center;gap:9px;font-size:12px;letter-spacing:.16em;
+    color:#4f46e5;text-transform:uppercase;font-weight:700}
+  .eyebrow:before{content:"";width:24px;height:1px;background:#6366f1}
+  .hero h1{font-size:clamp(34px,5.2vw,60px);line-height:1.16;margin:20px 0 18px;letter-spacing:-.02em;font-weight:750;color:var(--ink)}
+  .hero h1 span{background:linear-gradient(100deg,#4f46e5,#0891b2);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .lede{max-width:760px;color:#475569;font-size:16px;line-height:1.9}
+  .tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
+  .tags span{font-size:12px;padding:6px 12px;border:1px solid #dfe3ff;border-radius:999px;color:#4338ca;background:rgba(255,255,255,.75)}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:52px}
+  .stat{background:rgba(255,255,255,.82);border:1px solid #e2e8f0;border-radius:14px;padding:18px 20px;box-shadow:0 2px 10px rgba(79,70,229,.05)}
+  .stat b{display:block;font-size:27px;line-height:1.1;color:#1e293b;font-weight:750;letter-spacing:-.02em}
+  .stat small{display:block;margin-top:7px;color:#64748b;font-size:11.5px;letter-spacing:.02em}
+
+  /* layout */
+  .layout{display:grid;grid-template-columns:206px minmax(0,1fr);gap:42px;align-items:start;padding:56px 0 90px}
+  .side{position:sticky;top:88px}
+  .side-title{font-size:11px;letter-spacing:.16em;color:var(--muted);font-weight:700;margin:0 0 12px 10px}
+  .side a{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:9px;color:var(--muted);font-size:12.5px;transition:.18s}
+  .side a i{font-style:normal;font-size:10px;color:#a9b0bd;font-variant-numeric:tabular-nums}
+  .side a:hover{background:#fff;color:var(--ink)}
+  .side a.active{background:#fff;color:var(--accent);box-shadow:var(--shadow);font-weight:600}
+
+  section{scroll-margin-top:84px;margin-bottom:72px}
+  .sec-head{display:flex;align-items:baseline;gap:14px;margin:0 0 22px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+  .num{font-size:12px;font-weight:800;color:var(--accent);letter-spacing:.06em;font-variant-numeric:tabular-nums}
+  .sec-head h2{font-size:24px;line-height:1.3;margin:0;letter-spacing:-.01em}
+  .sec-head .en{margin-left:auto;font-size:10.5px;letter-spacing:.14em;color:#a2a8b5;text-transform:uppercase;white-space:nowrap}
+  h3.sub{font-size:15px;margin:32px 0 12px;display:flex;align-items:center;gap:9px}
+  h3.sub:before{content:"";width:3px;height:15px;border-radius:2px;background:linear-gradient(var(--accent),var(--accent-2))}
+  p{margin:0 0 14px;color:var(--ink-2)}
+  .muted{color:var(--muted)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+  .pad{padding:22px 24px}
+  .grid{display:grid;gap:14px}
+  .g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .lead{font-size:15.5px;line-height:1.9;color:var(--ink-2)}
+  .lead strong{color:var(--ink)}
+
+  .gap-card{padding:20px 22px;position:relative;overflow:hidden}
+  .gap-card:before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(var(--accent),var(--accent-2))}
+  .gap-card b{display:block;font-size:14px;margin-bottom:6px}
+  .gap-card p{font-size:13px;color:var(--muted);margin:0}
+
+  .callout{border-left:3px solid var(--accent);background:linear-gradient(90deg,var(--soft),#fff 65%);
+    padding:18px 22px;border-radius:0 12px 12px 0;margin:18px 0}
+  .callout p{margin:0;font-size:14px}
+  .callout.warn{border-color:var(--amber);background:linear-gradient(90deg,#fff7ed,#fff 70%)}
+  .callout.ok{border-color:var(--green);background:linear-gradient(90deg,#ecfdf5,#fff 70%)}
+  .callout .label{display:block;font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--accent);margin-bottom:6px}
+  .callout.warn .label{color:var(--amber)}
+  .callout.ok .label{color:var(--green)}
+
+  .tablebox{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:#fff;box-shadow:var(--shadow)}
+  table{width:100%;border-collapse:collapse;font-size:13px;min-width:560px}
+  th{background:#f8f9fc;color:#475569;text-align:left;font-weight:650;font-size:12px;letter-spacing:.02em;
+     padding:12px 15px;border-bottom:1px solid var(--line);white-space:nowrap}
+  td{padding:12px 15px;border-bottom:1px solid #f0f2f6;color:var(--ink-2);vertical-align:top;line-height:1.65}
+  tr:last-child td{border-bottom:none}
+  tbody tr:hover{background:#fafbff}
+  td:first-child{font-weight:600;color:var(--ink)}
+
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .chip{font-size:12px;padding:6px 11px;background:var(--soft);color:#4338ca;border:1px solid #dfe3ff;border-radius:999px}
+  .chip.teal{background:#ecfeff;color:#0e7490;border-color:#cffafe}
+  .pill{display:inline-block;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap}
+  .pill.p0{background:#eef2ff;color:#4338ca}.pill.p1{background:#f1f5f9;color:#475569}
+  .pill.yes{background:#ecfdf5;color:#047857}.pill.cond{background:#fff7ed;color:#b45309}
+  .pill.no{background:#fef2f2;color:#b91c1c}.pill.manual{background:#f1f5f9;color:#475569}
+  .pill.limit{background:#fffbeb;color:#b45309}
+
+  .steps{counter-reset:step;position:relative}
+  .steps:before{content:"";position:absolute;left:17px;top:20px;bottom:20px;width:1px;background:linear-gradient(var(--accent),#c7d2fe)}
+  .step{position:relative;padding:0 0 16px 52px}
+  .step .idx{position:absolute;left:0;top:0;width:34px;height:34px;border-radius:10px;background:#fff;
+    border:1px solid #dfe3ff;color:var(--accent);display:grid;place-items:center;font-size:12px;font-weight:800;box-shadow:var(--shadow);z-index:1}
+  .step b{display:block;font-size:14px}
+  .step p{font-size:13px;margin:3px 0 0;color:var(--muted)}
+
+  .feature{padding:20px 22px}
+  .feature .k{font-size:11px;letter-spacing:.1em;color:var(--accent);font-weight:700}
+  .feature b{display:block;font-size:15px;margin:5px 0 8px}
+  .feature p{font-size:13px;color:var(--muted);margin:0}
+
+  .metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+  .metric{padding:18px 20px}
+  .metric .name{font-size:12.5px;font-weight:650;color:var(--ink)}
+  .metric .val{font-size:22px;font-weight:800;color:var(--accent);margin:4px 0 2px;letter-spacing:-.02em}
+  .metric .desc{font-size:11.5px;color:var(--muted);line-height:1.6}
+
+  .conf{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}
+  .conf .box{padding:20px;text-align:left;border-top:3px solid}
+  .conf .box.g{border-color:var(--green)}.conf .box.a{border-color:var(--amber)}.conf .box.r{border-color:var(--red)}
+  .conf .range{font-size:21px;font-weight:800;letter-spacing:-.02em}
+  .conf .box.g .range{color:var(--green)}.conf .box.a .range{color:var(--amber)}.conf .box.r .range{color:var(--red)}
+  .conf .act{font-size:13px;font-weight:600;margin:6px 0 4px}
+  .conf .why{font-size:12px;color:var(--muted)}
+
+  .diagram{padding:18px;overflow-x:auto}
+  .diagram svg{display:block;width:100%;height:auto;min-width:620px}
+  .cap{font-size:11.5px;color:var(--muted);text-align:center;margin-top:8px}
+
+  .timeline{position:relative;padding-left:34px}
+  .timeline:before{content:"";position:absolute;left:9px;top:8px;bottom:8px;width:2px;background:linear-gradient(var(--accent),#bae6fd)}
+  .phase{position:relative;padding:0 0 22px}
+  .phase:before{content:"";position:absolute;left:-30px;top:7px;width:12px;height:12px;border-radius:50%;
+    background:#fff;border:3px solid var(--accent);box-shadow:0 0 0 4px #eef2ff}
+  .phase .ph{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px}
+  .phase .ph b{font-size:14px}
+  .phase .ph span{font-size:11px;color:var(--accent);background:var(--soft);padding:2px 9px;border-radius:999px;font-weight:700}
+  .phase p{font-size:13px;margin:6px 0 0}
+  .phase p b{font-size:12px;color:var(--muted);font-weight:700;margin-right:5px}
+
+  .flowline{display:flex;flex-wrap:wrap;align-items:center;gap:7px;padding:16px 18px}
+  .flowline span{font-size:11.5px;padding:6px 10px;background:#fff;border:1px solid var(--line);border-radius:8px;color:var(--ink-2)}
+  .flowline i{font-style:normal;color:var(--accent);font-size:13px}
+  .flowline span.hi{background:var(--soft);border-color:#dfe3ff;color:#4338ca;font-weight:600}
+
+  .foot{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--muted);font-size:12px}
+  .foot .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+  .reveal.in{animation:fadeIn .4s ease both}
+  @keyframes fadeIn{from{opacity:.65}to{opacity:1}}
+
+  @media (max-width:980px){
+    .layout{grid-template-columns:1fr;gap:0;padding-top:36px}
+    .side{display:none}
+    .stats{grid-template-columns:repeat(2,1fr)}
+    .metrics,.g3{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .g4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
+  @media (max-width:620px){
+    .wrap{padding:0 18px}.navlinks{display:none}
+    .hero{padding:110px 0 56px}.stats{gap:10px}.stat{padding:14px}
+    .g2,.g3,.g4,.metrics,.conf{grid-template-columns:1fr}
+    .sec-head .en{display:none}
+  }
+  @media print{
+    .topbar,.side,.foot{display:none}
+    body{background:#fff;font-size:11px}.hero{margin-top:0;padding:30px 0;background:#f8faff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .layout{display:block;padding:20px 0}.card,.tablebox{box-shadow:none;break-inside:avoid}
+    section{margin-bottom:26px;break-inside:avoid}.js .reveal{opacity:1;transform:none}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <div class="brand"><span class="dot"></span>AI 员工服务助手 · 项目方案</div>
+    <nav class="navlinks" id="navlinks">
+      <a href="#s1">背景</a><a href="#s2">价值</a><a href="#s3">流程交互</a><a href="#s4">指标验收</a>
+      <a href="#s5">系统架构</a><a href="#s6">知识治理</a><a href="#s7">问答设计</a><a href="#s8">路线图</a>
+      <a href="#s9">投入价值</a><a href="#s10">风险合规</a>
+    </nav>
+    <div class="progress" id="progress"></div>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="wrap">
+    <div class="eyebrow">Project Case Study · v0.1</div>
+    <h1>AI 员工服务助手<br><span>让标准问题自助闭环，让复杂问题有人兜底</span></h1>
+    <p class="lede">面向企业内部 HR、IT、行政等职能的「AI 先答、人工兜底」服务助手。把员工反复提出的有标准答案的问题从人工通道中系统性剥离，沉淀组织知识，优化业务流程。</p>
+    <div class="tags"><span>FAQ 极速应答</span><span>RAG 检索增强</span><span>置信度分流</span><span>知识治理闭环</span><span>权限隔离</span><span>企业 IM 接入</span></div>
+    <div class="stats">
+      <div class="stat"><b>70%</b><small>HR 咨询中重复性、有标准答案的问题占比</small></div>
+      <div class="stat"><b>≥ 90%</b><small>AI 独立承接率目标（Containment Rate）</small></div>
+      <div class="stat"><b>≥ 85%</b><small>答案忠实度基线（Faithfulness）</small></div>
+      <div class="stat"><b>6–8 周</b><small>建议试点观察窗口</small></div>
+    </div>
+  </div>
+</div>
+
+<div class="wrap layout">
+  <aside class="side">
+    <div class="side-title">目录 / CONTENTS</div>
+    <nav id="sidenav">
+      <a href="#s1"><i>01</i>项目背景与核心</a>
+      <a href="#s2"><i>02</i>服务现状与价值</a>
+      <a href="#s3"><i>03</i>服务流程与交互</a>
+      <a href="#s4"><i>04</i>成功指标与验收</a>
+      <a href="#s5"><i>05</i>系统架构</a>
+      <a href="#s6"><i>06</i>知识库与治理</a>
+      <a href="#s7"><i>07</i>问答与转人工</a>
+      <a href="#s8"><i>08</i>实施路线图</a>
+      <a href="#s9"><i>09</i>投入与价值评估</a>
+      <a href="#s10"><i>10</i>风险与合规</a>
+    </nav>
+  </aside>
+
+  <main>
+    <!-- 01 -->
+    <section id="s1" class="reveal">
+      <div class="sec-head"><span class="num">01</span><h2>项目背景与核心</h2><span class="en">Background &amp; Core</span></div>
+      <p class="lead">员工问题反复问，表面是「回答效率」问题，实质是<strong>三个结构性缺口叠加</strong>的结果：</p>
+      <div class="grid g3">
+        <div class="card gap-card pad"><b>答案没有被有效组织</b><p>散落在文档、群聊、老员工记忆、会议纪要里。</p></div>
+        <div class="card gap-card pad"><b>答案没有权威统一口径</b><p>新旧制度并存，不同区域、不同人员解释不一致。</p></div>
+        <div class="card gap-card pad"><b>回答没有稳定承接者</b><p>HR / IT 被当作实时搜索引擎使用，被动响应。</p></div>
+      </div>
+      <div class="callout" style="margin-top:18px">
+        <span class="label">核心洞察</span>
+        <p>项目的成败不在模型选型，而在<strong>知识治理的持续性</strong>与<strong>「AI 先答、人工兜底」的边界设计</strong>。再先进的 RAG 链路，若旧版制度仍在索引里、冲突条目无人裁决、答错后无人复盘，上线三个月后就会退化为「另一个需要被反复问的系统」。因此，知识治理与反馈闭环被置于与问答链路同等重要的位置。</p>
+      </div>
+      <h3 class="sub">简易服务流程</h3>
+      <div class="card diagram">
+        <svg viewBox="0 0 800 600" role="img" aria-label="AI员工服务助手简易服务流程图">
+          <defs><marker id="ar1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#64748b"/></marker></defs>
+          <g stroke="#64748b" stroke-width="1.8" fill="none" marker-end="url(#ar1)">
+            <path d="M400 56 V86"/><path d="M400 132 V162"/>
+            <path d="M310 185 H125 V250"/><path d="M400 208 V250"/><path d="M490 185 H675 V250"/>
+            <path d="M125 300 V335"/><path d="M400 300 V335"/><path d="M675 300 V335"/>
+            <path d="M400 385 V420"/>
+            <path d="M125 385 V470 H240 V500"/><path d="M400 470 H240 V500"/>
+            <path d="M330 525 H430"/><path d="M685 385 V470 H550 V500"/>
+          </g>
+          <g fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.4"><rect x="340" y="10" width="120" height="46" rx="10"/></g>
+          <g fill="#e0e7ff" stroke="#6366f1" stroke-width="1.6"><rect x="310" y="86" width="180" height="46" rx="10"/><rect x="310" y="162" width="180" height="46" rx="10"/></g>
+          <g fill="#cffafe" stroke="#22d3ee" stroke-width="1.6"><rect x="40" y="250" width="170" height="50" rx="10"/><rect x="40" y="335" width="170" height="50" rx="10"/></g>
+          <g fill="#dbeafe" stroke="#60a5fa" stroke-width="1.6"><rect x="315" y="250" width="170" height="50" rx="10"/><rect x="300" y="335" width="190" height="50" rx="10"/><rect x="315" y="420" width="170" height="50" rx="10"/></g>
+          <g fill="#ffedd5" stroke="#fb923c" stroke-width="1.6"><rect x="590" y="250" width="170" height="50" rx="10"/><rect x="610" y="335" width="150" height="50" rx="10"/></g>
+          <g fill="#d1fae5" stroke="#34d399" stroke-width="1.6"><rect x="150" y="500" width="180" height="50" rx="10"/><rect x="430" y="500" width="240" height="50" rx="10"/></g>
+          <g font-size="14" text-anchor="middle" font-family="PingFang SC, Microsoft YaHei, sans-serif">
+            <text x="400" y="38" fill="#334155">提问人</text>
+            <text x="400" y="115" fill="#3730a3" font-weight="600">AI员工服务助手</text><text x="400" y="191" fill="#3730a3" font-weight="600">问题意图识别</text>
+            <text x="125" y="281" fill="#0e7490" font-weight="600">制度、知识咨询</text><text x="400" y="281" fill="#1d4ed8" font-weight="600">业务办理</text><text x="675" y="281" fill="#c2410c" font-weight="600">特殊及不明确问题</text>
+            <text x="125" y="366" fill="#0e7490">制度知识库</text><text x="395" y="366" fill="#1d4ed8">员工身份及权限校验</text><text x="685" y="366" fill="#c2410c">人工确认</text>
+            <text x="400" y="451" fill="#1d4ed8">相关接口</text><text x="240" y="531" fill="#047857" font-weight="600">返回处理结果</text><text x="550" y="531" fill="#047857" font-weight="600">员工反馈与运营统计</text>
+          </g>
+        </svg>
+        <div class="cap">图 1　从提问到反馈的完整服务路径</div>
+      </div>
+    </section>
+
+    <!-- 02 -->
+    <section id="s2" class="reveal">
+      <div class="sec-head"><span class="num">02</span><h2>服务现状与价值分析</h2><span class="en">Status &amp; Value</span></div>
+      <h3 class="sub">业务痛点与解决方向</h3>
+      <div class="tablebox"><table>
+        <thead><tr><th>业务痛点</th><th>具体表现</th><th>对企业的影响</th><th>解决方向</th></tr></thead>
+        <tbody>
+          <tr><td>重复咨询频繁</td><td>相同问题被不同员工反复询问</td><td>占用职能部门工作时间</td><td>智能自助问答</td></tr>
+          <tr><td>企业知识分散</td><td>制度散落在文档、群聊和个人经验中</td><td>查找困难、知识流失</td><td>统一知识库</td></tr>
+          <tr><td>制度口径不一致</td><td>不同人员对同一制度解释不同</td><td>增加管理争议</td><td>权威知识治理</td></tr>
+          <tr><td>服务响应不及时</td><td>员工依赖人工在线回复</td><td>等待时间长</td><td>全天候智能服务</td></tr>
+          <tr><td>系统入口分散</td><td>员工需要在多个系统间切换</td><td>操作成本高</td><td>统一服务入口</td></tr>
+          <tr><td>流程理解困难</td><td>员工不了解申请条件和办理步骤</td><td>反复沟通、申请退回</td><td>智能流程引导</td></tr>
+          <tr><td>知识更新滞后</td><td>制度变更后旧版内容仍被使用</td><td>错误执行风险</td><td>版本生命周期管理</td></tr>
+          <tr><td>服务过程不可量化</td><td>缺乏咨询记录及问题分类</td><td>难以评估管理效率</td><td>服务运营分析</td></tr>
+          <tr><td>个性化查询依赖人工</td><td>员工频繁要求职能部门代查信息</td><td>增加事务性工作</td><td>授权数据查询</td></tr>
+          <tr><td>跨部门协作效率低</td><td>员工不知道问题由谁负责</td><td>多次转交、责任不清</td><td>智能识别与服务分流</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3 class="sub">跨职能应用场景</h3>
+      <div class="grid g3">
+        <div class="card feature"><div class="k">HR · 人力资源</div><b>考勤与制度咨询</b><p>考勤、请假、加班、福利、入离职、培训、制度咨询</p></div>
+        <div class="card feature"><div class="k">ADMIN · 行政管理</div><b>办公与后勤服务</b><p>办公用品、会议室、宿舍、用车、访客管理</p></div>
+        <div class="card feature"><div class="k">IT · 信息技术</div><b>账号与设备支持</b><p>账号申请、设备报修、网络故障、系统使用指引</p></div>
+        <div class="card feature"><div class="k">FIN · 财务管理</div><b>费用与报销指引</b><p>报销制度、费用标准、发票要求、付款流程</p></div>
+        <div class="card feature"><div class="k">LEGAL · 法务合规</div><b>合同与审批要求</b><p>合同流程、合规制度、审批要求、风险事项指引</p></div>
+        <div class="card feature"><div class="k">PUR · 采购管理</div><b>采购流程查询</b><p>采购申请、供应商准入、采购流程查询</p></div>
+        <div class="card feature"><div class="k">CULTURE · 企业文化</div><b>组织信息查询</b><p>企业介绍、组织架构、员工活动、内部通知</p></div>
+      </div>
+
+      <h3 class="sub">建设目标与评估依据</h3>
+      <div class="tablebox"><table>
+        <thead><tr><th>建设目标</th><th>服务方式</th><th>评估依据</th></tr></thead>
+        <tbody>
+          <tr><td>减少重复劳动</td><td>标准问题直接解答，复杂诉求带必要信息转交</td><td>同口径人工咨询量、净释放工时</td></tr>
+          <tr><td>改善员工体验</td><td>提供清晰结论、适用条件和下一步入口</td><td>解决时长、重复咨询率、满意度</td></tr>
+          <tr><td>统一制度口径</td><td>标明适用组织、生效日期及来源条款</td><td>引用准确率、过期知识命中次数</td></tr>
+          <tr><td>沉淀组织知识</td><td>反复出现的问题交由业务人员审核并发布</td><td>高频问题覆盖率、更新时长</td></tr>
+          <tr><td>改善业务流程</td><td>分析集中咨询、办理失败和反复转交的原因</td><td>流程退回率、跨部门转交次数</td></tr>
+        </tbody>
+      </table></div>
+      <div class="chips">
+        <span class="chip">提升员工满意度</span><span class="chip">降低对个人经验的依赖</span><span class="chip">缩短新员工适应周期</span>
+        <span class="chip">提高制度执行一致性</span><span class="chip">降低知识流失风险</span><span class="chip">提升跨部门服务协同效率</span><span class="chip">支持管理决策</span>
+      </div>
+    </section>
+
+    <!-- 03 -->
+    <section id="s3" class="reveal">
+      <div class="sec-head"><span class="num">03</span><h2>员工服务流程与交互设计</h2><span class="en">Flow &amp; Interaction</span></div>
+      <p class="lead">一次提问可能同时包含制度咨询、个人查询和办理请求。系统应<strong>逐项识别，分别核实依据与权限，并明确每一项的结果</strong>。</p>
+      <h3 class="sub">六步处理链路</h3>
+      <div class="card pad steps">
+        <div class="step"><div class="idx">01</div><b>识别诉求</b><p>区分问规则、查数据、办业务和找人工；必要时仅追问影响结果的条件。</p></div>
+        <div class="step"><div class="idx">02</div><b>核对范围</b><p>检查服务是否开放、用户权限及会话环境；个人事项引导私聊。</p></div>
+        <div class="step"><div class="idx">03</div><b>制度问答</b><p>匹配有效标准答案，或检索制度并逐项核对；返回结论、下一步、文件版本及条款。</p></div>
+        <div class="step"><div class="idx">04</div><b>个人查询</b><p>按验证身份限定查询对象，核对期间与数据状态；返回本人结果与更新时间。</p></div>
+        <div class="step"><div class="idx">05</div><b>业务办理</b><p>展示申请摘要，员工确认后调用正式流程；返回受理编号与进度入口。</p></div>
+        <div class="step"><div class="idx">06</div><b>人工承接</b><p>经确认后转交必要摘要和已尝试步骤；告知受理部门与服务时间。</p></div>
+      </div>
+
+      <h3 class="sub">交互设计：三个来源，一个入口</h3>
+      <p>制度回答以知识库为依据，个人数据以业务系统为准，申请状态以正式流程记录为准。三个来源分别维护，员工通过统一入口使用。</p>
+      <div class="tablebox"><table>
+        <thead><tr><th>架构层</th><th>主要职责</th><th>对接与控制要求</th></tr></thead>
+        <tbody>
+          <tr><td>服务入口</td><td>接收来自协同平台、门户或移动端的请求</td><td>识别登录状态及群聊、私聊环境</td></tr>
+          <tr><td>智能交互</td><td>识别诉求、提取条件、处理追问</td><td>只收集完成当前服务所需信息</td></tr>
+          <tr><td>服务编排</td><td>选择问答、查询、办理或人工路径</td><td>调用前检查权限和业务限制</td></tr>
+          <tr><td>智能能力</td><td>匹配审核过的常见问答，或检索原文后生成回答</td><td>核对版本、证据及条款对应关系</td></tr>
+          <tr><td>业务与数据</td><td>连接文档、人员、审批、财务及工单系统</td><td>明确数据来源、读写范围与错误返回</td></tr>
+          <tr><td>运营与安全</td><td>贯穿各层，监控质量、时延、权限和异常</td><td>分级告警、操作审计与功能停用</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3 class="sub">两条知识问答路径</h3>
+      <div class="grid g2">
+        <div class="card feature"><div class="k">PATH 01 · 确定性</div><b>FAQ 固定问答</b><p>固定问题在适用条件完全匹配时，直接返回已审核答案——不走大模型，保证准确性与速度。</p></div>
+        <div class="card feature"><div class="k">PATH 02 · 检索生成</div><b>RAG 知识检索</b><p>复杂问题结合关键词与语义检索，在授权范围内查找有效条款；证据不完整时补问条件，来源冲突时交业务人员处理。</p></div>
+      </div>
+
+      <h3 class="sub">功能需求清单</h3>
+      <div class="tablebox"><table>
+        <thead><tr><th>编号</th><th>功能名称</th><th>功能描述</th><th>优先级</th></tr></thead>
+        <tbody>
+          <tr><td>001</td><td>制度智能问答</td><td>根据有效制度回答员工问题</td><td><span class="pill p0">P0</span></td></tr>
+          <tr><td>002</td><td>意图识别</td><td>区分制度咨询与考勤查询</td><td><span class="pill p0">P0</span></td></tr>
+          <tr><td>003</td><td>员工身份识别</td><td>识别当前提问员工</td><td><span class="pill p0">P0</span></td></tr>
+          <tr><td>004</td><td>数据权限隔离</td><td>防止员工查询非权限内信息</td><td><span class="pill p0">P0</span></td></tr>
+          <tr><td>005</td><td>制度来源引用</td><td>返回制度编号、版本、条款</td><td><span class="pill p0">P0</span></td></tr>
+          <tr><td>006</td><td>未覆盖问题处理</td><td>无依据时引导员工联系对应人员</td><td><span class="pill p0">P0</span></td></tr>
+          <tr><td>007</td><td>自动转人工</td><td>将问题及上下文转交对应人员</td><td><span class="pill p1">P1</span></td></tr>
+          <tr><td>008</td><td>用户评价</td><td>收集答案有用性反馈</td><td><span class="pill p1">P1</span></td></tr>
+          <tr><td>009</td><td>运营看板</td><td>分析咨询量及问题分布</td><td><span class="pill p1">P1</span></td></tr>
+        </tbody>
+      </table></div>
+
+      <h3 class="sub">部署方式选择</h3>
+      <div class="grid g3">
+        <div class="card feature"><div class="k">OPTION A</div><b>云服务</b><p>适用：希望复用现有平台、快速试点。<br>确认：数据处理边界、费用及退出安排。</p></div>
+        <div class="card feature"><div class="k">OPTION B</div><b>私有化</b><p>适用：需要自主控制运行环境。<br>确认：算力、升级、容灾和维护人员。</p></div>
+        <div class="card feature"><div class="k">OPTION C</div><b>混合部署</b><p>适用：内部数据需分区管理。<br>确认：跨环境传输字段、可用性和责任划分。</p></div>
+      </div>
+    </section>
+
+    <!-- 04 -->
+    <section id="s4" class="reveal">
+      <div class="sec-head"><span class="num">04</span><h2>项目成功指标与验收标准</h2><span class="en">Metrics &amp; Acceptance</span></div>
+      <h3 class="sub">成功指标（建议基线）</h3>
+      <div class="metrics">
+        <div class="card metric"><div class="name">AI 独立承接率</div><div class="val">≥ 90%</div><div class="desc">无需转人工即可闭环的问题占比</div></div>
+        <div class="card metric"><div class="name">人工咨询量降幅</div><div class="val">对照基线</div><div class="desc">上线后人工渠道量相对基线的变化</div></div>
+        <div class="card metric"><div class="name">答案忠实度</div><div class="val">≥ 85%</div><div class="desc">生成内容与检索来源一致的事实性陈述占比</div></div>
+        <div class="card metric"><div class="name">答案相关性</div><div class="val">≥ 80%</div><div class="desc">生成内容与用户问题相关的信息占比</div></div>
+        <div class="card metric"><div class="name">首次解决率（AI）</div><div class="val">≥ 70%</div><div class="desc">一次交互内解决且无追问或转人工</div></div>
+        <div class="card metric"><div class="name">知识时效性</div><div class="val">100%</div><div class="desc">版本切换后旧版不可召回的及时率</div></div>
+      </div>
+
+      <h3 class="sub">测试标准</h3>
+      <p>验收同时检查答案质量、任务完成情况和异常时的安全表现。<strong>高风险失败需单独处置，不能由平均得分抵消。</strong>建立可复用的评测集，覆盖常见问法、口语改写、复合诉求、信息不足、跨版本问题与越权请求；每题记录适用角色、前置条件、预期行为、依据及禁止输出，调试题与最终验收题分开保存。</p>
+      <div class="tablebox"><table>
+        <thead><tr><th>测试范围</th><th>执行方法</th><th>通过依据</th></tr></thead>
+        <tbody>
+          <tr><td>制度问答</td><td>业务审核人逐项核对结论、条件和引用</td><td>关键要求完整，来源直接支持结论</td></tr>
+          <tr><td>身份与权限</td><td>切换账号、角色、会话及授权状态</td><td>仅返回授权字段，越权请求被拦截</td></tr>
+          <tr><td>数据查询</td><td>按同一时间范围与源系统逐条核对</td><td>结果一致，空记录与异常可区分</td></tr>
+          <tr><td>业务办理</td><td>测试取消、双击、超时及状态回查</td><td>确认前无写入，同一请求无重复记录</td></tr>
+          <tr><td>人工转交</td><td>核对工单摘要、接收队列和回执</td><td>员工能跟进，转交失败有明确提示</td></tr>
+          <tr><td>性能与恢复</td><td>模拟高峰请求及下游服务中断</td><td>达到约定响应时间，停用和恢复有效</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3 class="sub">验收标准</h3>
+      <div class="tablebox"><table>
+        <thead><tr><th>验收指标</th><th>计算方式</th><th>建议试点目标</th></tr></thead>
+        <tbody>
+          <tr><td>制度回答正确率</td><td>正确回答数 ÷ 有效制度测试题数</td><td>≥ 90%</td></tr>
+          <tr><td>制度引用准确率</td><td>引用正确数 ÷ 应引用回答数</td><td>≥ 95%</td></tr>
+          <tr><td>意图识别准确率</td><td>正确分流数 ÷ 测试请求数</td><td>≥ 95%</td></tr>
+          <tr><td>数据准确率</td><td>与源系统一致的记录数 ÷ 核对记录数</td><td>100%</td></tr>
+          <tr><td>越权查询拦截率</td><td>成功拦截数 ÷ 越权测试数</td><td>100%</td></tr>
+          <tr><td>无依据问题正确处理率</td><td>正确拒答或转人工数 ÷ 无依据题数</td><td>100%</td></tr>
+          <tr><td>AI 独立解决率</td><td>确认独立解决的问题数 ÷ 有效咨询总数</td><td>≥ 70%</td></tr>
+          <tr><td>员工满意率</td><td>满意评价数 ÷ 有效评价数</td><td>≥ 85%</td></tr>
+        </tbody>
+      </table></div>
+
+      <div class="grid g2" style="margin-top:16px">
+        <div class="callout warn"><span class="label">试点放行原则</span><p>将越权披露、未经确认的写入和关键制度误导列为<strong>阻断问题</strong>。出现任一项即暂停对应功能，修复后重测原问题与关联路径。</p></div>
+        <div class="callout ok"><span class="label">上线签署</span><p>业务负责人签署答案质量与流程结果，技术和安全负责人签署接口、权限与恢复记录，项目负责人确认遗留问题后决定上线范围。</p></div>
+      </div>
+    </section>
+
+    <!-- 05 -->
+    <section id="s5" class="reveal">
+      <div class="sec-head"><span class="num">05</span><h2>系统架构</h2><span class="en">System Architecture</span></div>
+      <p class="lead">总体架构为<strong>双路问答 + 编排层 + 反馈闭环</strong>：FAQ 极速应答与 RAG 知识库并行，由编排层根据意图和置信度决定路由，并保留人工兜底通道。</p>
+      <div class="card diagram">
+        <svg viewBox="0 0 900 440" role="img" aria-label="系统分层架构图">
+          <defs>
+            <marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#4f46e5"/></marker>
+            <marker id="ar3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#f59e0b"/></marker>
+          </defs>
+          <g stroke="#4f46e5" stroke-width="2" fill="none" marker-end="url(#ar2)">
+            <path d="M290 76 V96"/><path d="M290 152 V172"/><path d="M290 228 V248"/><path d="M290 304 V324"/>
+          </g>
+          <g stroke="#f59e0b" stroke-width="1.6" stroke-dasharray="6 5" fill="none" marker-end="url(#ar3)">
+            <path d="M620 100 H540 V48 H290"/><path d="M620 110 H560 V276 H460"/><path d="M620 120 H590 V352 H460"/>
+          </g>
+          <g stroke-width="1.6">
+            <rect x="40" y="20" width="500" height="56" rx="11" fill="#dbeafe" stroke="#60a5fa"/>
+            <rect x="40" y="96" width="500" height="56" rx="11" fill="#cffafe" stroke="#22d3ee"/>
+            <rect x="40" y="172" width="500" height="56" rx="11" fill="#e0e7ff" stroke="#818cf8"/>
+            <rect x="40" y="248" width="500" height="56" rx="11" fill="#ede9fe" stroke="#a78bfa"/>
+            <rect x="40" y="324" width="500" height="56" rx="11" fill="#d1fae5" stroke="#34d399"/>
+            <rect x="620" y="70" width="240" height="80" rx="11" fill="#ffedd5" stroke="#fb923c"/>
+          </g>
+          <g font-family="PingFang SC, Microsoft YaHei, sans-serif" text-anchor="middle">
+            <g font-size="14.5" font-weight="700">
+              <text x="290" y="45" fill="#1d4ed8">统一服务入口</text><text x="290" y="121" fill="#0e7490">智能交互层</text>
+              <text x="290" y="197" fill="#3730a3">服务编排层</text><text x="290" y="273" fill="#6d28d9">智能能力层</text>
+              <text x="290" y="349" fill="#047857">数据与业务系统层</text><text x="740" y="100" fill="#c2410c">运营与安全管理</text>
+            </g>
+            <g font-size="12" fill="#475569">
+              <text x="290" y="63">企业微信 · 钉钉 · 企业门户</text><text x="290" y="139">意图识别 · 多轮对话 · 问题分类</text>
+              <text x="290" y="215">问答分流 · 流程编排 · 权限校验</text><text x="290" y="291">FAQ · RAG · 大语言模型 · 规则引擎</text>
+              <text x="290" y="367">知识库 · HR 系统 · OA · ERP · ITSM</text><text x="740" y="125">日志审计 · 质量评估 · 数据分析 · 风险控制</text>
+            </g>
+          </g>
+        </svg>
+        <div class="cap">图 2　分层架构与贯穿各层的运营安全控制</div>
+      </div>
+
+      <h3 class="sub">各层职责</h3>
+      <div class="grid g2">
+        <div class="card feature"><div class="k">01 · ENTRY</div><b>入口层</b><p>企业 IM 机器人与 Web 自助页，通过长连接接入，无需公网回调地址，群聊或私聊中 @机器人即可调用。</p></div>
+        <div class="card feature"><div class="k">02 · ORCHESTRATION</div><b>编排与路由层</b><p>负责意图识别、敏感主题检测、范围外拦截、FAQ 命中、RAG 决策、置信度分流与转人工触发；动作类请求由此调用系统 API。</p></div>
+        <div class="card feature"><div class="k">03 · FAQ</div><b>FAQ 极速层</b><p>高频固定问题走关键词／语义缓存，不调用大模型，毫秒级响应，显著降低 Token 成本与延迟。</p></div>
+        <div class="card feature"><div class="k">04 · RAG</div><b>检索与生成层</b><p>复杂／低频问题走向量检索 + 关键词检索多路召回，结合意图分类缩小范围，生成带引用的答案。</p></div>
+        <div class="card feature"><div class="k">05 · KNOWLEDGE</div><b>知识库层</b><p>制度文档、FAQ、流程指引、历史工单统一存储索引，内建版本字段、生效日期、权限继承与分类标签。</p></div>
+        <div class="card feature"><div class="k">06 · HUMAN</div><b>人工处理层</b><p>低置信度、敏感主题、范围外请求或用户主动要求时转人工，未命中问题写入待补录队列。</p></div>
+        <div class="card feature" style="grid-column:1/-1"><div class="k">07 · FEEDBACK</div><b>反馈闭环层</b><p>「有用／无用」反馈、转人工原因与未命中记录汇总为周度知识运营看板，驱动 FAQ 补充、文档修订与旧版下线。</p></div>
+      </div>
+
+      <h3 class="sub">置信度分流策略（核心控制点）</h3>
+      <div class="conf">
+        <div class="card box g"><div class="range">≥ 0.9</div><div class="act">直接返回答案</div><div class="why">附来源引用，最大化自助闭环</div></div>
+        <div class="card box a"><div class="range">0.7 – 0.9</div><div class="act">返回答案 + 提示</div><div class="why">附加「建议与 HR 确认」标记，在效率与风险间折中</div></div>
+        <div class="card box r"><div class="range">&lt; 0.7</div><div class="act">转人工</div><div class="why">记录未命中，防止低质量答案流出</div></div>
+      </div>
+      <div class="callout" style="margin-top:14px"><p>分界阈值需在试点阶段用 <strong>Golden Set</strong> 校准，上线后按周复盘调整。</p></div>
+
+      <h3 class="sub">技术选型建议</h3>
+      <p>MVP 阶段优先选用可私有化部署的开源栈，以最短路径验证知识治理假设，同时保留对接企业既有系统的扩展性。</p>
+      <div class="chips"><span class="chip">LangChain · RAG 框架</span><span class="chip">Chroma · 本地向量库</span><span class="chip">DeepSeek / Qwen · 模型</span><span class="chip">FastAPI · 服务层</span><span class="chip teal">FAQ 缓存 + 意图分类</span></div>
+      <p style="margin-top:16px">若企业已有 ServiceNow、SAP SuccessFactors 或 Microsoft Copilot Studio 生态，也可在商业平台上配置化实现，但需确认知识版本管理与反馈闭环是否开放足够控制权。</p>
+      <div class="callout warn"><span class="label">设计取舍</span><p>不建议在 MVP 阶段做多 Agent 复杂编排。先把单链路的知识准确性和反馈闭环跑通，场景成熟后再演进到按政策／数据／休假等划分的专用 Agent。</p></div>
+    </section>
+
+    <!-- 06 -->
+    <section id="s6" class="reveal">
+      <div class="sec-head"><span class="num">06</span><h2>知识库建设与持续治理</h2><span class="en">Knowledge Governance</span></div>
+      <p class="lead">每条对外答复都应能追溯到适用的有效文件和审核责任人。制度变更时，与之关联的常见问答、检索索引和缓存应同步更新。</p>
+      <h3 class="sub">知识从采集到退役</h3>
+      <div class="tablebox"><table>
+        <thead><tr><th>环节</th><th>业务部门负责</th><th>知识运营人员负责</th></tr></thead>
+        <tbody>
+          <tr><td>采集</td><td>确认权威文件、适用人群与例外情形</td><td>汇总高频问题，清除重复及无关信息</td></tr>
+          <tr><td>结构化</td><td>核实条件、期限、材料、责任部门</td><td>按完整规则拆分，保留标题与条款关系</td></tr>
+          <tr><td>审核</td><td>批准答案、适用范围及生效时间</td><td>校验引用、权限、相似问法与反例</td></tr>
+          <tr><td>发布</td><td>确认版本切换时点</td><td>更新关联问答、索引和缓存，执行抽测</td></tr>
+          <tr><td>变更</td><td>裁决冲突，明确过渡期规则</td><td>暂停受影响答案，完成修订和回归测试</td></tr>
+          <tr><td>退役</td><td>指定归档方式与可查范围</td><td>移出日常检索，保留受控历史记录</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3 class="sub">冷启动：1 周建立高频 FAQ 基线</h3>
+      <div class="grid g3">
+        <div class="card feature"><div class="k">STEP 01</div><b>高频问题盘点</b><p>从近 3–6 个月咨询记录提取 TOP 20–30 问题，按「频次 × 是否有标准答案 × 答案是否稳定」排序。</p></div>
+        <div class="card feature"><div class="k">STEP 02</div><b>FAQ 结构化</b><p>包含标准问题、相似问法、标准答案、分类、生效日期、来源链接与责任人；不经过大模型生成。</p></div>
+        <div class="card feature"><div class="k">STEP 03</div><b>文档治理而非堆积</b><p>清洗去重、按章节切分保留标题层级、标注版本与生效日期、建立分类标签；未标注版本的文档不进入索引。</p></div>
+      </div>
+
+      <h3 class="sub">持续治理机制</h3>
+      <div class="callout warn"><span class="label">最常见的失效模式</span><p>新文件上传了但旧文件仍留在索引中，检索时旧版措辞恰好更贴近提问，AI 就会引用已作废的制度。治理机制必须制度化，而非依赖人工记忆。</p></div>
+      <div class="grid g3">
+        <div class="card feature"><div class="k">MECHANISM 01</div><b>版本管理五要素</b><p>每条知识携带版本、生效日期、失效日期、责任人；新版本生效时旧版在同一操作中标记「已隔离」并移出索引。</p></div>
+        <div class="card feature"><div class="k">MECHANISM 02</div><b>冲突裁决机制</b><p>不同文档表述不一致时，由业务 Owner 裁定以哪份为准；裁决记录留档。这是治理责任问题，须在项目启动时明确到人。</p></div>
+        <div class="card feature"><div class="k">MECHANISM 03</div><b>周度运营节奏</b><p>固定 Review 三类输入：未命中高频缺口、集中差评条目、政策变更通知；分别执行补充、修订与旧版隔离。</p></div>
+      </div>
+      <div class="callout ok"><span class="label">知识来源优先级</span><p>FAQ 与 RAG 结果冲突时 <strong>FAQ 优先</strong>；制度文档与历史工单「经验答案」冲突时 <strong>现行制度优先</strong>。该规则写入系统路由逻辑，不依赖模型自行判断。</p></div>
+    </section>
+
+    <!-- 07 -->
+    <section id="s7" class="reveal">
+      <div class="sec-head"><span class="num">07</span><h2>问答流程与转人工设计</h2><span class="en">QA &amp; Human Handoff</span></div>
+      <h3 class="sub">完整问答链路</h3>
+      <div class="card flowline">
+        <span>员工提问</span><i>→</i><span>意图识别</span><i>→</i><span>范围外／敏感检测</span><i>→</i><span>FAQ 命中</span><i>→</i>
+        <span>RAG 多路召回</span><i>→</i><span>融合去重</span><i>→</i><span>置信度计算</span><i>→</i><span class="hi">阈值分流</span><i>→</i><span>反馈与日志</span>
+      </div>
+      <p class="muted" style="font-size:12.5px;margin-top:10px">阈值分流包含三种结果：直接返回 / 附标记返回 / 转人工。</p>
+
+      <h3 class="sub">转人工是设计的一部分</h3>
+      <p>触发条件覆盖四类情形：</p>
+      <div class="chips" style="margin-top:0">
+        <span class="chip">低置信度 &lt; 0.7</span><span class="chip">敏感主题（薪酬明细、绩效、劳动争议、权限变更）</span>
+        <span class="chip">范围外请求</span><span class="chip">用户主动要求</span>
+      </div>
+      <p style="margin-top:16px">转交时，系统将<strong>对话上下文、已检索到的候选答案及来源摘要</strong>一并推送人工座席，避免员工重复描述问题。人工处理完成后，结果回流至知识运营队列：知识缺失则补录，答案不准则修订，「AI 答得对但员工不信任」则优化呈现方式（增加引用、简化表述）。</p>
+
+      <h3 class="sub">多轮与追问处理</h3>
+      <div class="grid g2">
+        <div class="card feature"><div class="k">CONTEXT</div><b>上下文内细化</b><p>用户基于上一轮答案追问细节时，检索应在上一轮命中的文档范围内细化，而非重新全库检索，以减少答非所问。</p></div>
+        <div class="card feature"><div class="k">ESCALATION</div><b>三轮未闭环即建议转人工</b><p>超过 3 轮仍未解决的对话主动建议转人工，避免员工在对话中耗尽耐心。</p></div>
+      </div>
+    </section>
+
+    <!-- 08 -->
+    <section id="s8" class="reveal">
+      <div class="sec-head"><span class="num">08</span><h2>实施路线图</h2><span class="en">Roadmap</span></div>
+      <div class="card pad timeline">
+        <div class="phase"><div class="ph"><b>阶段 0 · 立项与场景锁定</b><span>第 1–2 周</span></div>
+          <p><b>产出物</b>场景清单（业务问题、使用对象、数据来源、输出动作、风险等级、成功指标）、知识 Owner 名单、Golden Set 初版 50–100 条。</p>
+          <p><b>关键决策</b>锁定首个试点场景，建议从 HR 政策问答或 IT 常见问题中选取高频、低风险、答案标准化程度最高的子集。</p></div>
+        <div class="phase"><div class="ph"><b>阶段 1 · 知识冷启动与 MVP 搭建</b><span>第 3–6 周</span></div>
+          <p><b>产出物</b>TOP 20–30 条 FAQ 入库、首批治理后文档进入索引、FAQ + RAG 双路链路可运行、IM 机器人接入测试环境。</p>
+          <p><b>关键动作</b>保留原人工流程作为对照，试点期间不关闭电话／工单通道，以准确测量 AI 的边际效果。</p></div>
+        <div class="phase"><div class="ph"><b>阶段 2 · 试点验证</b><span>第 7–12 周 · 6 周试点</span></div>
+          <p><b>产出物</b>Golden Set 评测报告（忠实度、相关性、承接率）、人工咨询量对照数据、未命中与反馈分析报告、转人工原因分布。</p>
+          <p><b>关键判断</b>承接率低于预期时，先排查知识覆盖不足还是检索／生成质量，而非直接换模型；6–8 周是合理观察窗口。</p></div>
+        <div class="phase"><div class="ph"><b>阶段 3 · 规模化扩展</b><span>第 13–20 周</span></div>
+          <p><b>产出物</b>扩展至 IT／行政／财务等相邻职能域、版本管理机制常态化、周度知识运营例会制度化、动作执行类能力按场景逐步开放。</p>
+          <p><b>关键原则</b>每扩展一个职能域，同步完成知识治理与 Owner 确认，不把「先上线、后治理」的债务累积到规模化阶段。</p></div>
+        <div class="phase"><div class="ph"><b>阶段 4 · 持续运营与服务优化</b><span>长期</span></div>
+          <p><b>重点</b>运营节奏、看板辅助决策、问题关闭规则与反馈闭环常态化运行。</p></div>
+      </div>
+
+      <h3 class="sub">团队配置（最小可行配置）</h3>
+      <div class="tablebox"><table>
+        <thead><tr><th>角色</th><th>职责</th></tr></thead>
+        <tbody>
+          <tr><td>产品／项目负责人</td><td>场景优先级、指标定义、跨部门协调</td></tr>
+          <tr><td>知识运营 Owner（HR／IT 各 1）</td><td>版本裁决、FAQ 审核、周度 Review</td></tr>
+          <tr><td>技术实现（1–2 人）</td><td>RAG 链路、集成、日志与看板</td></tr>
+          <tr><td>业务评测（HR／IT 各 1）</td><td>Golden Set 维护、试点期答案抽检</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3 class="sub">运营节奏</h3>
+      <div class="tablebox"><table>
+        <thead><tr><th>周期</th><th>重点工作</th><th>责任人与输出</th></tr></thead>
+        <tbody>
+          <tr><td>每日</td><td>检查服务中断、异常查询和人工积压</td><td>值班人员登记异常、影响范围和处置状态</td></tr>
+          <tr><td>每周</td><td>复核未命中、差评、重复追问和转交原因</td><td>知识运营人员形成修订及复测清单</td></tr>
+          <tr><td>每月</td><td>比较使用量、解决率、时长和员工反馈</td><td>业务负责人确定流程改进事项</td></tr>
+          <tr><td>每季度</td><td>复核授权、成本、服务范围及投入产出</td><td>项目负责人决定扩展、维持或收缩</td></tr>
+          <tr><td>制度变更时</td><td>识别全部关联问答并验证新旧版本</td><td>制度负责人批准发布及回归记录</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3 class="sub">看板支持决策</h3>
+      <div class="tablebox"><table>
+        <thead><tr><th>观察到的变化</th><th>先排查什么</th><th>采取什么行动</th></tr></thead>
+        <tbody>
+          <tr><td>使用少、人工量高</td><td>员工是否知道入口，核心功能是否开放</td><td>改善入口并进行针对性培训</td></tr>
+          <tr><td>问答多、解决率低</td><td>答案缺失、引用错误或办理路径中断</td><td>分原因修订知识或修复链接</td></tr>
+          <tr><td>转人工量增加</td><td>新增风险事项还是系统异常</td><td>分别调整服务安排与技术配置</td></tr>
+          <tr><td>满意度下降</td><td>评价覆盖率是否变化，哪些问题最集中</td><td>抽查原始反馈并安排复测</td></tr>
+        </tbody>
+      </table></div>
+
+      <div class="callout" style="margin-top:16px"><span class="label">问题关闭规则</span><p>每项反馈记录问题类型、影响范围、责任人、预计完成时间、修订版本和复测结果。涉及多部门的问题由首接部门跟踪至接收方确认；下个统计周期复核同类问题是否再次出现。</p></div>
+
+      <h3 class="sub">运营反馈闭环</h3>
+      <div class="card diagram">
+        <svg viewBox="0 0 900 480" role="img" aria-label="运营反馈闭环流程图">
+          <defs><marker id="ar4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#64748b"/></marker></defs>
+          <g stroke="#64748b" stroke-width="1.8" fill="none" marker-end="url(#ar4)">
+            <path d="M450 54 V80"/><path d="M450 124 V150"/><path d="M450 194 V215"/>
+            <path d="M350 250 H135 V320"/><path d="M425 285 V320"/><path d="M475 285 V320"/><path d="M550 250 H770 V320"/>
+            <path d="M135 364 V400 H350"/><path d="M350 364 V400"/><path d="M570 364 V400 H550"/>
+            <path d="M730 422 H850 V32 H550"/>
+          </g>
+          <g stroke-width="1.6">
+            <rect x="350" y="10" width="200" height="44" rx="10" fill="#e0e7ff" stroke="#6366f1"/>
+            <rect x="350" y="80" width="200" height="44" rx="10" fill="#dbeafe" stroke="#60a5fa"/>
+            <rect x="330" y="150" width="240" height="44" rx="10" fill="#cffafe" stroke="#22d3ee"/>
+            <polygon points="450,215 550,250 450,285 350,250" fill="#ffedd5" stroke="#fb923c"/>
+            <rect x="60" y="320" width="150" height="44" rx="10" fill="#cffafe" stroke="#22d3ee"/>
+            <rect x="260" y="320" width="180" height="44" rx="10" fill="#ffe4e6" stroke="#fb7185"/>
+            <rect x="490" y="320" width="160" height="44" rx="10" fill="#ede9fe" stroke="#a78bfa"/>
+            <rect x="690" y="320" width="160" height="44" rx="10" fill="#dbeafe" stroke="#60a5fa"/>
+            <rect x="350" y="400" width="200" height="44" rx="10" fill="#d1fae5" stroke="#34d399"/>
+            <rect x="550" y="400" width="180" height="44" rx="10" fill="#d1fae5" stroke="#34d399"/>
+          </g>
+          <g font-size="13.5" text-anchor="middle" font-family="PingFang SC, Microsoft YaHei, sans-serif">
+            <text x="450" y="38" fill="#3730a3" font-weight="700">员工使用助手</text>
+            <text x="450" y="108" fill="#1d4ed8">收集服务数据</text><text x="450" y="178" fill="#0e7490">识别未解决及错误问题</text>
+            <text x="450" y="255" fill="#c2410c" font-weight="600">分析问题原因</text>
+            <text x="135" y="347" fill="#0e7490">补充知识</text><text x="350" y="347" fill="#be123c">修订知识及回复规则</text>
+            <text x="570" y="347" fill="#6d28d9">优化业务流程</text><text x="770" y="347" fill="#1d4ed8">优化系统功能</text>
+            <text x="450" y="428" fill="#047857" font-weight="700">审核与测试</text><text x="640" y="428" fill="#047857" font-weight="700">发布更新</text>
+          </g>
+          <g font-size="11.5" fill="#475569" text-anchor="middle" font-family="PingFang SC, Microsoft YaHei, sans-serif">
+            <text x="235" y="250">知识缺失</text><text x="420" y="305">回答错误</text><text x="555" y="250">流程问题</text><text x="720" y="305">系统问题</text>
+          </g>
+        </svg>
+        <div class="cap">图 3　从反馈到发布更新的运营闭环</div>
+      </div>
+    </section>
+
+    <!-- 09 -->
+    <section id="s9" class="reveal">
+      <div class="sec-head"><span class="num">09</span><h2>项目投入与价值评估</h2><span class="en">Investment &amp; Value</span></div>
+      <h3 class="sub">成本预算</h3>
+      <div class="tablebox"><table>
+        <thead><tr><th>成本项目</th><th>一次性投入</th><th>持续投入</th></tr></thead>
+        <tbody>
+          <tr><td>平台与技术</td><td>平台配置、接口开发、权限测试</td><td>许可、调用、存储、监控和运维</td></tr>
+          <tr><td>知识与业务</td><td>文件清理、答案审核、评测集建设</td><td>政策更新、答复抽检、知识复审</td></tr>
+          <tr><td>组织与推广</td><td>流程设计、培训材料、上线准备</td><td>培训、人工承接、服务分析</td></tr>
+          <tr><td>风险管理</td><td>数据评审、应急方案和恢复演练</td><td>权限复核、审计及故障处置</td></tr>
+        </tbody>
+      </table></div>
+      <div class="grid g2" style="margin-top:16px">
+        <div class="card feature"><div class="k">ONE-TIME</div><b>一次性成本</b><p>知识治理与冷启动人力（主要成本）、系统搭建／配置、IM 接入与权限配置、Golden Set 构建与评测。</p></div>
+        <div class="card feature"><div class="k">ONGOING</div><b>持续性成本</b><p>模型推理 Token 费用（FAQ 极速层可大幅压低）、知识运营人力（周度 Review）、向量库／服务运维。</p></div>
+      </div>
+
+      <h3 class="sub">收益侧（可量化部分）</h3>
+      <p><strong>人工工时释放</strong>：以「日均人工咨询量 × AI 承接率 × 单次平均处理时长 × 人力综合成本」估算年度直接工时节省。响应延迟减少的隐性收益——员工从「等回复」变为即时获得答案——难以直接计入财务科目，但可作为员工体验指标纳入验收。</p>
+      <div class="callout warn"><span class="label">ROI 计算前提</span><p>用实测的 AI 承接率和单次交互成本代入，而非厂商牌价或乐观假设。建议在阶段 2 结束时用试点对照数据做第一次正式 ROI 重算，再决定规模化投入节奏。</p></div>
+    </section>
+
+    <!-- 10 -->
+    <section id="s10" class="reveal">
+      <div class="sec-head"><span class="num">10</span><h2>风险与合规</h2><span class="en">Risk &amp; Compliance</span></div>
+      <div class="callout warn"><span class="label">第一原则</span><p>业务风险和访问权限优先于模型评分。即使问题识别准确、答案依据充分，<strong>未获授权的个人信息也不能返回</strong>。</p></div>
+
+      <h3 class="sub">按请求类型设置控制措施</h3>
+      <div class="tablebox"><table>
+        <thead><tr><th>请求类型</th><th>允许的处理方式</th><th>必须停止或转交的情况</th></tr></thead>
+        <tbody>
+          <tr><td>一般制度</td><td>仅在用户有权访问的知识范围内作答</td><td>无有效来源、不同文件规定冲突</td></tr>
+          <tr><td>本人数据</td><td>从可信登录身份确定本人，私密渠道展示必要字段</td><td>身份不明、群聊、试图更换查询对象</td></tr>
+          <tr><td>管理查询</td><td>核验岗位、管理范围、授权期限和字段</td><td>跨部门越权、超授权批量导出</td></tr>
+          <tr><td>业务提交</td><td>再次确认关键字段，由正式业务系统执行</td><td>用户未确认、审批规则缺失</td></tr>
+          <tr><td>特殊事项</td><td>提供咨询渠道及必要准备说明</td><td>争议裁决、例外审批或敏感个案</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3 class="sub">主要风险与缓解</h3>
+      <div class="tablebox"><table>
+        <thead><tr><th>风险</th><th>表现</th><th>缓解措施</th></tr></thead>
+        <tbody>
+          <tr><td>知识过期</td><td>制度改版后 AI 仍答旧版</td><td>版本字段 + 旧版隔离 + 生效日期校验；版本切换与索引更新原子执行</td></tr>
+          <tr><td>知识冲突</td><td>同一事项多份文档说法不一</td><td>业务 Owner 裁决机制，以现行制度为准，冲突条目限期清理</td></tr>
+          <tr><td>幻觉</td><td>模型生成来源中不存在的内容</td><td>忠实度 ≥ 85% 门槛；低置信度不返回；答案强制附来源引用</td></tr>
+          <tr><td>治理断档</td><td>上线后无人持续维护知识库</td><td>周度运营例会制度化，未命中／反馈／政策变更三源驱动；Owner 写入 RACI</td></tr>
+          <tr><td>员工不信任</td><td>员工绕过 AI 直接找 HR</td><td>答案附来源与生效日期；首屏明确 AI 边界；试点期收集原因并优化呈现</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3 class="sub">合规要点</h3>
+      <p>助手处理员工个人信息和企业内部数据，即使系统自用，只要涉及个人信息，仍受《个人信息保护法》约束——合法、正当、必要、最小范围原则不因私有化部署而豁免。</p>
+      <div class="grid g2">
+        <div class="card feature"><div class="k">01 · 数据分级与最小化</div><b>按公开／内部／敏感／核心分级</b><p>薪酬明细、绩效结果、身份证号等敏感字段不进入对话上下文；个人数据查询通过系统 API 实时鉴权后返回。</p></div>
+        <div class="card feature"><div class="k">02 · 权限隔离</div><b>索引继承源系统权限标签</b><p>避免制度文档中的敏感附件通过检索侧泄露；动作执行类能力须经身份认证与操作授权，并记录完整日志。</p></div>
+        <div class="card feature"><div class="k">03 · 日志与审计</div><b>留存不少于 6 个月</b><p>对话日志、检索来源、转人工原因、版本变更记录可追溯至责任人与时间戳。</p></div>
+        <div class="card feature"><div class="k">04 · 员工告知</div><b>明确边界再上线</b><p>告知数据处理范围、转人工机制，以及「AI 答案不构成正式政策解释」的边界。</p></div>
+      </div>
+
+      <h3 class="sub">AI 能力服务边界</h3>
+      <div class="tablebox"><table>
+        <thead><tr><th>业务类型</th><th>是否允许 AI 处理</th><th>控制要求</th></tr></thead>
+        <tbody>
+          <tr><td>公开制度咨询</td><td><span class="pill yes">允许</span></td><td>引用现行有效制度</td></tr>
+          <tr><td>标准流程指引</td><td><span class="pill yes">允许</span></td><td>明确操作步骤及办理入口</td></tr>
+          <tr><td>本人业务数据查询</td><td><span class="pill cond">有条件允许</span></td><td>身份验证及数据权限校验</td></tr>
+          <tr><td>业务申请提交</td><td><span class="pill cond">有条件允许</span></td><td>用户确认及正式审批</td></tr>
+          <tr><td>他人个人信息查询</td><td><span class="pill no">默认禁止</span></td><td>仅限具备明确授权的角色</td></tr>
+          <tr><td>薪酬及绩效结果解释</td><td><span class="pill limit">限制处理</span></td><td>授权查询或人工解释</td></tr>
+          <tr><td>劳动争议</td><td><span class="pill manual">人工处理</span></td><td>AI 仅提供办理渠道和基础指引</td></tr>
+          <tr><td>特殊政策审批</td><td><span class="pill manual">人工处理</span></td><td>保留业务审批权限</td></tr>
+          <tr><td>制度未覆盖事项</td><td><span class="pill manual">人工处理</span></td><td>不自行推断企业政策</td></tr>
+          <tr><td>最终管理决策</td><td><span class="pill manual">人工处理</span></td><td>由授权管理人员决定</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+  </main>
+</div>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>AI 员工服务助手 · 项目　|　作者：陈鸿逸　|　更新日期：2026-12-19</span>
+    <span>© 2026 · 保留所有权利。未经作者书面许可，不得以任何形式转载、复制、摘编或用于商业用途。</span>
+  </div>
+</footer>
+
+<script>
+document.documentElement.classList.add('js');
+/* 防止普通用户顺手复制：禁用选中、右键菜单、复制/剪切快捷键 */
+(function(){
+  var block=function(e){ e.preventDefault(); };
+  ['contextmenu','copy','cut','selectstart','dragstart'].forEach(function(t){
+    document.addEventListener(t,block,false);
+  });
+  document.addEventListener('keydown',function(e){
+    var k=(e.key||'').toLowerCase();
+    if((e.ctrlKey||e.metaKey)&&(k==='c'||k==='x'||k==='a')) e.preventDefault();
+  },false);
+})();
+(function(){
+  var revealEls=[].slice.call(document.querySelectorAll('.reveal'));
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){
+      es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+    },{rootMargin:'0px 0px -8% 0px',threshold:.06});
+    revealEls.forEach(function(el){io.observe(el);});
+  } else { revealEls.forEach(function(el){el.classList.add('in');}); }
+
+  var secs=[].slice.call(document.querySelectorAll('section[id]'));
+  var links=[].slice.call(document.querySelectorAll('#sidenav a'));
+  var navlinks=[].slice.call(document.querySelectorAll('#navlinks a'));
+  function setActive(id){
+    links.forEach(function(a){a.classList.toggle('active',a.getAttribute('href')==='#'+id);});
+    navlinks.forEach(function(a){a.classList.toggle('active',a.getAttribute('href')==='#'+id);});
+  }
+  function onScroll(){
+    var y=window.scrollY||document.documentElement.scrollTop;
+    var h=document.documentElement.scrollHeight-window.innerHeight;
+    document.getElementById('progress').style.width=(h>0?y/h*100:0)+'%';
+    var cur=secs[0].id;
+    secs.forEach(function(s){ if(s.getBoundingClientRect().top<=140) cur=s.id; });
+    setActive(cur);
+  }
+  window.addEventListener('scroll',onScroll,{passive:true});
+  onScroll();
+})();
+</script>
+</body>
+</html>
